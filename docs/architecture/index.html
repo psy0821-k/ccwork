@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>ccwork — 프로젝트 구조 다이어그램</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --fg: #1a1a2e;
+    --muted: #666;
+    --border: #ddd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1e;
+      --card: #232328;
+      --fg: #e8e8ec;
+      --muted: #999;
+      --border: #3a3a40;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.5rem 4rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  p.subtitle { color: var(--muted); margin-top: 0; font-size: 0.9rem; }
+  section {
+    max-width: 1100px;
+    margin: 2rem auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1.5rem 2rem;
+    overflow-x: auto;
+  }
+  h2 { font-size: 1.1rem; margin-top: 0; }
+  .desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+  .legend {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+  }
+  .legend span { margin-right: 1.5rem; white-space: nowrap; }
+  pre.mermaid {
+    background: transparent;
+    display: flex;
+    justify-content: center;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>ccwork — 프로젝트 구조 다이어그램</h1>
+  <p class="subtitle">src/ 디렉토리 분석 기반 · mermaid-diagram 스킬로 생성 · 컴포넌트 의존성 그래프 + 상태 흐름도</p>
+
+  <section>
+    <h2>1. 컴포넌트 / 모듈 의존성 그래프</h2>
+    <p class="desc">실선 화살표는 실제 import 관계, 점선 화살표는 App.tsx가 Layout에 sidebar/main을 ReactNode props로 전달하는 합성(composition) 관계입니다.</p>
+    <pre class="mermaid">
+flowchart TD
+    subgraph entry["엔트리 포인트"]
+        main["main.tsx"]
+        AppTsx["App.tsx"]
+    end
+
+    subgraph components["components/"]
+        Layout["Layout.tsx"]
+        NoteList["NoteList.tsx"]
+        NoteItem["NoteItem.tsx"]
+        NoteEditor["NoteEditor.tsx"]
+    end
+
+    subgraph context["context/"]
+        NotesContext["NotesContext.tsx"]
+    end
+
+    subgraph api["api/"]
+        notesApi["notes.ts"]
+    end
+
+    subgraph types["types/"]
+        NoteType["note.ts"]
+    end
+
+    main -->|import| AppTsx
+    AppTsx -->|import| Layout
+    AppTsx -->|import| NoteList
+    AppTsx -->|import| NoteEditor
+    AppTsx -->|"import (Provider)"| NotesContext
+
+    NoteList -.->|"prop: sidebar"| Layout
+    NoteEditor -.->|"prop: main"| Layout
+
+    NoteList -->|"import (useNotes)"| NotesContext
+    NoteList -->|import| NoteItem
+    NoteEditor -->|"import (useNotes)"| NotesContext
+
+    NoteItem -->|import| NoteType
+    NotesContext -->|import| NoteType
+    NotesContext -->|import| notesApi
+    notesApi -->|import| NoteType
+    </pre>
+    <div class="legend">
+      <span>&#8594; import 관계</span>
+      <span>&#8677; props 합성(composition) 관계</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 상태 흐름도</h2>
+    <p class="desc">초기 로드, 노트 선택/신규 작성, 저장(생성·수정), 삭제까지 네 가지 사용자 흐름을 하나의 그래프로 표현했습니다. 함수명은 실제 코드의 이름을 그대로 사용했습니다 — API 레이어(create/update/delete)와 Context 레이어(add/edit/remove)의 동사가 다른 것도 실제 코드 상태 그대로입니다.</p>
+    <pre class="mermaid">
+flowchart TD
+    Start(["앱 최초 마운트"]) --> ProviderMount["NotesProvider useEffect"]
+    ProviderMount --> FetchNotes["api.fetchNotes (GET /notes)"]
+    FetchNotes --> SetNotes0["setNotes / setLoading / setError"]
+    SetNotes0 --> Render1["NoteList 렌더링"]
+
+    ClickNew(["'+ 새 노트' 클릭"]) --> HandleNew["App.handleNewNote"]
+    HandleNew --> UIState1["setIsCreating(true)\nsetSelectedNoteId(null)"]
+    UIState1 --> EditorCreate["NoteEditor: 빈 폼 표시"]
+
+    ClickItem(["노트 아이템 클릭"]) --> HandleSelect["App.handleSelectNote"]
+    HandleSelect --> UIState2["setSelectedNoteId(id)\nsetIsCreating(false)"]
+    UIState2 --> EditorSync["NoteEditor useEffect: 폼 값 동기화"]
+
+    ClickSave(["'저장' 클릭"]) --> HandleSave["NoteEditor.handleSave"]
+    HandleSave -->|isCreating| CtxCreate["NotesContext.addNote"]
+    HandleSave -->|"selectedNoteId 있음"| CtxUpdate["NotesContext.editNote"]
+    CtxCreate --> ApiCreate["api.createNote (POST)"]
+    CtxUpdate --> ApiUpdate["api.updateNote (PATCH)"]
+    ApiCreate --> SetNotes2["setNotes: 배열에 추가/치환"]
+    ApiUpdate --> SetNotes2
+    SetNotes2 --> OnDone["onDone → App.handleDone"]
+    OnDone --> Rerender["NoteList / NoteEditor 리렌더링"]
+
+    ClickDelete(["'삭제' 클릭"]) --> CtxDelete["NotesContext.removeNote"]
+    CtxDelete --> ApiDelete["api.deleteNote (DELETE)"]
+    ApiDelete --> SetNotes3["setNotes: 배열 filter"]
+    SetNotes3 --> Rerender
+    </pre>
+  </section>
+</main>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: isDark ? 'dark' : 'default',
+    securityLevel: 'loose',
+  });
+</script>
+
+</body>
+</html>
