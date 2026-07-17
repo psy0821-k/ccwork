@@ -19,6 +19,16 @@ A small React 19 + TypeScript + Vite notes app used as a teaching/practice codeb
 
 There are no test files in the repo yet, though Vitest + Testing Library + jsdom are fully configured (`vite.config.ts`, `src/test-setup.ts`).
 
+## 커밋 컨벤션
+
+git hook(`husky`)으로 강제되므로 아래 규칙을 지키지 않으면 커밋 자체가 막힌다.
+
+- **pre-commit**: `lint-staged`가 스테이징된 `*.{ts,tsx}` 파일에 `eslint --fix` → `prettier --write`를 실행 (설정: `package.json`의 `lint-staged` 필드).
+- **commit-msg**: `commitlint`가 커밋 메시지를 검사 (`commitlint.config.js`).
+  - 타입은 `@commitlint/config-conventional`의 `type-enum`을 따른다: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+  - 제목(subject)은 비어 있으면 안 된다 (`subject-empty`, `type-empty`).
+  - 본문은 필수이며 최소 2줄 이상 작성해야 한다 (`body-empty`, 커스텀 규칙 `body-min-lines` — `commitlint.config.js`의 `plugins`에 정의됨). 제목과 본문 사이에는 빈 줄이 있어야 한다 (`body-leading-blank`).
+
 ## Architecture
 
 **Data flow is a single Context wrapping a REST-ish JSON Server backend:**
@@ -42,6 +52,7 @@ There are no test files in the repo yet, though Vitest + Testing Library + jsdom
 
 ### 컴포넌트 구현 패턴
 
+- **하나의 파일에는 하나의 책임만 둔다.** 컴포넌트는 UI 렌더링만, `context/`는 상태 관리만, `api/`는 fetch 호출만, `types/`는 타입 정의만 담당한다 (`NoteEditor.tsx`가 생성/수정 폼을 둘 다 다루는 것도 "노트 폼 편집"이라는 하나의 책임 안에 있는 것이지, fetch나 전역 상태까지 떠맡지는 않는다). 새 기능을 추가할 때 기존 파일에 다른 책임을 섞기보다, 책임에 맞는 파일을 새로 만들 것.
 - 컴포넌트는 `interface XxxProps`를 파일 상단에 정의하고, 함수 시그니처에서 구조 분해 할당으로 props를 받는다 (`Layout.tsx`, `NoteItem.tsx`, `NoteEditor.tsx` 등).
 - 로딩/에러/빈 상태는 컴포넌트 최상단에서 조건부 early return으로 처리한다 (`NoteList.tsx`의 `loading` → `error` → 빈 배열 순서, `NoteEditor.tsx`의 "아무것도 선택 안 된 상태").
 - JSX 내부에 한국어로 구역을 설명하는 주석을 단다 (`{/* 헤더 */}`, `{/* 사이드바 */}`, `{/* 버튼 영역 */}` 등). 새 컴포넌트를 작성할 때도 이 스타일을 따를 것.
