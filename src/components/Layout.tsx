@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { Button } from './Button';
 
 interface LayoutProps {
   onNewNote: () => void;
@@ -10,19 +11,16 @@ export function Layout({ onNewNote, sidebar, main }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* 헤더 */}
-      <header className="bg-card border-b border-border px-6 py-4 flex items-center justify-between shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
+      <header className="bg-card border-b border-border px-6 py-4 flex items-center justify-between">
         <h1
           className="text-2xl font-bold text-foreground"
           style={{ fontFamily: 'Boogaloo, sans-serif' }}
         >
           📝 Notes
         </h1>
-        <button
-          onClick={onNewNote}
-          className="bg-foreground text-card px-4 py-2 rounded-xl text-sm font-semibold hover:opacity-75 transition-opacity cursor-pointer"
-        >
+        <Button onClick={onNewNote} className="px-4 py-2 rounded-xl text-sm font-semibold">
           + 새 노트
-        </button>
+        </Button>
       </header>
 
       {/* 바디 */}

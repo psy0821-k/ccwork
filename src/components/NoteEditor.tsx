@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNotes } from '../context/NotesContext';
+import { Button } from './Button';
 
 interface NoteEditorProps {
   selectedNoteId: string | null;
@@ -54,16 +55,14 @@ export function NoteEditor({ selectedNoteId, isCreating, onDone }: NoteEditorPro
       <div className="flex items-center justify-center h-full">
         <div className="text-center space-y-3">
           <p className="text-5xl">📝</p>
-          <p className="text-muted-foreground text-sm">
-            노트를 선택하거나 새 노트를 만드세요
-          </p>
+          <p className="text-muted-foreground text-sm">노트를 선택하거나 새 노트를 만드세요</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-card rounded-3xl px-8 sm:px-12 py-8 shadow-[0_2px_12px_rgba(0,0,0,0.07)] border border-border max-w-2xl">
+    <div className="bg-card rounded-3xl px-8 sm:px-12 py-8 border border-border max-w-2xl">
       {/* 섹션 라벨 */}
       <p className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-6">
         {isCreating ? '새 노트' : '노트 편집'}
@@ -92,19 +91,20 @@ export function NoteEditor({ selectedNoteId, isCreating, onDone }: NoteEditorPro
 
       {/* 버튼 영역 */}
       <div className="flex gap-3 mt-6 pt-4 border-t border-border">
-        <button
+        <Button
           onClick={handleSave}
           disabled={saving}
-          className="bg-foreground text-card px-5 py-2 rounded-xl text-sm font-semibold hover:opacity-75 transition-opacity disabled:opacity-40 cursor-pointer"
+          className="px-5 py-2 rounded-xl text-sm font-semibold"
         >
           {saving ? '저장 중...' : '저장'}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="secondary"
           onClick={onDone}
-          className="px-5 py-2 rounded-xl text-sm font-semibold text-muted-foreground bg-muted hover:bg-border transition-colors cursor-pointer"
+          className="px-5 py-2 rounded-xl text-sm font-semibold"
         >
           취소
-        </button>
+        </Button>
       </div>
     </div>
   );
