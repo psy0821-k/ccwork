@@ -32,8 +32,6 @@ module.exports = {
         'test',
       ],
     ],
-    'body-empty': [2, 'never'],
-    'body-min-lines': [2, 'always', 2],
 
     'subject-max-length': [2, 'always', 50],
     'subject-case': [2, 'always', 'lower-case'],

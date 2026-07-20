@@ -1,4 +1,5 @@
 import { Note } from '../types/note';
+import { Button } from './Button';
 
 interface NoteItemProps {
   note: Note;
@@ -11,25 +12,25 @@ export function NoteItem({ note, isSelected, onSelect, onDelete }: NoteItemProps
   return (
     <div
       onClick={() => onSelect(note.id)}
-      className={`bg-card rounded-2xl p-4 border cursor-pointer transition-all ${
-        isSelected
-          ? 'border-foreground shadow-[0_2px_12px_rgba(0,0,0,0.12)]'
-          : 'border-border hover:shadow-[0_2px_8px_rgba(0,0,0,0.07)]'
+      className={`bg-card rounded-2xl p-4 cursor-pointer transition-colors ${
+        isSelected ? 'border-2 border-foreground' : 'border border-border hover:border-foreground'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-sm text-foreground line-clamp-1 flex-1">
           {note.title || '(제목 없음)'}
         </h3>
-        <button
+        <Button
+          variant="destructive"
           onClick={(e) => {
             e.stopPropagation();
             onDelete(note.id);
           }}
-          className="text-muted-foreground hover:text-destructive text-xs shrink-0 transition-colors cursor-pointer"
+          aria-label="노트 삭제"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xs font-medium active:scale-[0.98]"
         >
           삭제
-        </button>
+        </Button>
       </div>
       <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed">
         {note.content || '(내용 없음)'}
