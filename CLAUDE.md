@@ -48,6 +48,8 @@ git hook(`husky`)으로 강제되므로 아래 규칙을 지키지 않으면 커
 
 **Design system**: all new/changed styling (markup, Tailwind classes, `@theme` tokens) must follow `docs/design-system/` (ClearFocus Protocol — colors, typography, spacing, elevation, component specs, and a Do/Don't list). The `design-system` skill (`.claude/skills/design-system/`) points to the relevant doc per task type — use it whenever writing or reviewing style-related code. A subset of rules (no `box-shadow`, no font-weight below 400, no off-palette hex colors) is auto-checked by a `PostToolUse` hook (`.claude/hooks/check-design-system.cjs`, wired in `.claude/settings.json`) after every Edit/Write — violations block with a message so the file gets fixed in the same turn. Note: the current `@theme` tokens in `src/index.css` (Pretendard/Boogaloo fonts, existing color values) predate this design system and haven't been migrated yet — see `docs/design-system/README.md` for the known gap.
 
+**Security (env vars & secrets)**: no env vars exist yet, but if one is ever introduced, follow the global `security-rules` skill (`~/.claude/skills/security-rules/`).
+
 **Language convention:** UI copy, comments, and commit messages in this repo are predominantly Korean — match this when adding user-facing text or comments.
 
 ## 구현 패턴
