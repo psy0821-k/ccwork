@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNotes } from '../context/NotesContext';
 import { Button } from './Button';
+import { addTag, removeTag } from '../utils/tags';
 
 interface NoteEditorProps {
   selectedNoteId: string | null;
@@ -12,6 +13,8 @@ export function NoteEditor({ selectedNoteId, isCreating, onDone }: NoteEditorPro
   const { notes, addNote, editNote } = useNotes();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
 
   const selectedNote = notes.find((n) => n.id === selectedNoteId);
@@ -21,11 +24,29 @@ export function NoteEditor({ selectedNoteId, isCreating, onDone }: NoteEditorPro
     if (selectedNote) {
       setTitle(selectedNote.title);
       setContent(selectedNote.content);
+      setTags(selectedNote.tags ?? []);
     } else if (isCreating) {
       setTitle('');
       setContent('');
+      setTags([]);
     }
+    setTagInput('');
   }, [selectedNoteId, isCreating]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleTagInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+
+    const next = addTag(tags, tagInput);
+    if (next === tags) return; // 빈 값/중복이면 입력값을 그대로 둔다
+
+    setTags(next);
+    setTagInput('');
+  };
+
+  const handleRemoveTag = (tag: string) => {
+    setTags((prev) => removeTag(prev, tag));
+  };
 
   const handleSave = async () => {
     if (!title.trim()) {
@@ -36,9 +57,9 @@ export function NoteEditor({ selectedNoteId, isCreating, onDone }: NoteEditorPro
     setSaving(true);
     try {
       if (isCreating) {
-        await addNote(title, content);
+        await addNote(title, content, tags);
       } else if (selectedNoteId) {
-        await editNote(selectedNoteId, { title, content });
+        await editNote(selectedNoteId, { title, content, tags });
       }
       onDone();
     } catch (e) {
@@ -88,6 +109,39 @@ export function NoteEditor({ selectedNoteId, isCreating, onDone }: NoteEditorPro
         rows={14}
         className="w-full text-base text-foreground/70 bg-transparent border-none outline-none resize-none placeholder:text-muted-foreground/50 leading-relaxed"
       />
+
+      {/* 태그 영역 */}
+      <div className="mt-6 pt-4 border-t border-border">
+        {tags.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1 bg-muted text-muted-foreground text-xs font-medium pl-2.5 pr-1 py-1 rounded-full"
+              >
+                {tag}
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => handleRemoveTag(tag)}
+                  aria-label={`${tag} 태그 삭제`}
+                  className="rounded-full w-4 h-4 text-xs leading-none"
+                >
+                  ×
+                </Button>
+              </span>
+            ))}
+          </div>
+        )}
+        <input
+          type="text"
+          value={tagInput}
+          onChange={(e) => setTagInput(e.target.value)}
+          onKeyDown={handleTagInputKeyDown}
+          placeholder="태그를 입력하고 Enter"
+          className="w-full text-sm text-foreground bg-transparent border-none outline-none placeholder:text-muted-foreground/50"
+        />
+      </div>
 
       {/* 버튼 영역 */}
       <div className="flex gap-3 mt-6 pt-4 border-t border-border">
