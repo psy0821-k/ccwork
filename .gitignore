@@ -24,6 +24,8 @@ dist-ssr/
 
 # Claude Code local settings
 .claude/settings.local.json
+.claude/worktrees/
+.claude/skills/tdd-red-workspace/
 .DS_Store
 *.suo
 *.ntvs*
