@@ -24,11 +24,11 @@ interface NoteEditorProps {
 ## 테스트 시나리오
 
 ### 정상
-- [정상] NoteEditor — selectedNoteId가 다른 노트로 바뀌면 저장하지 않은 채 입력 중이던 태그는 폐기되고 새로 선택된 노트의 저장된 태그가 표시된다
-- [정상] NoteEditor — 삭제만 하고 저장하지 않은 태그는 selectedNoteId가 다른 노트로 바뀌었다가 원래 노트로 돌아오면 원래대로 복구되어 표시된다
+- [정상] NoteEditor — selectedNoteId가 다른 노트로 바뀌면 저장하지 않은 채 입력 중이던 태그는 폐기되고 새로 선택된 노트의 저장된 태그가 표시된다 ✅
+- [정상] NoteEditor — 삭제만 하고 저장하지 않은 태그는 selectedNoteId가 다른 노트로 바뀌었다가 원래 노트로 돌아오면 원래대로 복구되어 표시된다 ✅
 
 ### 경계
-- [경계] NoteEditor — 태그가 있는 기존 노트에서 새 노트 작성 모드(`isCreating`)로 전환하면 태그 목록이 빈 상태로 초기화된다
+- [경계] NoteEditor — 태그가 있는 기존 노트에서 새 노트 작성 모드(`isCreating`)로 전환하면 태그 목록이 빈 상태로 초기화된다 ✅
 
 ### 예외
 - 해당 없음

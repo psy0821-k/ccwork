@@ -30,11 +30,11 @@ interface NoteEditorProps {
 ## 테스트 시나리오
 
 ### 정상
-- [정상] NoteEditor — 태그를 하나도 추가하지 않고 새 노트를 저장하면 빈 태그 배열로 addNote를 호출한다
-- [정상] NoteEditor — 기존 노트의 태그를 모두 삭제한 뒤 저장하면 빈 태그 배열로 editNote를 호출한다
+- [정상] NoteEditor — 태그를 하나도 추가하지 않고 새 노트를 저장하면 빈 태그 배열로 addNote를 호출한다 ✅
+- [정상] NoteEditor — 기존 노트의 태그를 모두 삭제한 뒤 저장하면 빈 태그 배열로 editNote를 호출한다 ✅
 
 ### 경계
-- [경계] addNote — tags 인자가 생략되면 기본값으로 빈 배열을 사용한다
+- [경계] addNote — tags 인자가 생략되면 기본값으로 빈 배열을 사용한다 ✅
 
 ### 예외
 - 해당 없음
